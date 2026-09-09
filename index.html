@@ -2,7 +2,7 @@
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="HDD Depth">
@@ -10,45 +10,137 @@
 
 <style>
 *{box-sizing:border-box}
+
 body{
- margin:0;background:#f2f2f7;color:#111;
- font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Arial,sans-serif
+    margin:0;
+    background:#f2f2f7;
+    color:#111;
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Arial,sans-serif;
 }
-main{max-width:600px;margin:auto;padding:25px 15px 40px}
-h1{font-size:32px;margin:0}
-.sub{color:#666;margin:3px 0 20px}
+
+main{
+    max-width:650px;
+    margin:auto;
+    padding:25px 15px 40px;
+}
+
+h1{
+    font-size:32px;
+    margin:0;
+}
+
+.subtitle{
+    color:#666;
+    margin:4px 0 20px;
+}
+
 .card{
- background:white;border-radius:20px;padding:18px;margin-bottom:14px;
- box-shadow:0 2px 10px #0001
+    background:white;
+    border-radius:20px;
+    padding:18px;
+    margin-bottom:14px;
+    box-shadow:0 2px 10px #0001;
 }
-label{display:block;font-weight:700;margin:12px 0 6px}
+
+label{
+    display:block;
+    font-weight:700;
+    margin:13px 0 6px;
+}
+
 input{
- width:100%;height:52px;border:1px solid #ccc;border-radius:12px;
- padding:8px 12px;font-size:22px;background:white
+    width:100%;
+    height:54px;
+    border:1px solid #ccc;
+    border-radius:12px;
+    padding:8px 12px;
+    font-size:22px;
+    background:white;
 }
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+.row{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+}
+
 button{
- width:100%;height:54px;border:0;border-radius:13px;
- background:#111;color:white;font-size:19px;font-weight:800;margin-top:15px
+    width:100%;
+    height:55px;
+    border:0;
+    border-radius:13px;
+    background:#111;
+    color:white;
+    font-size:19px;
+    font-weight:800;
+    margin-top:16px;
 }
-.reset{background:#e5e5ea;color:#111}
-.result{
- font-size:27px;font-weight:800;margin-bottom:15px
+
+.reset{
+    background:#e5e5ea;
+    color:#111;
 }
-table{width:100%;border-collapse:collapse;font-size:17px}
-th,td{padding:11px 5px;border-bottom:1px solid #ddd;text-align:right}
-th:first-child,td:first-child{text-align:left}
-th{font-size:13px;color:#777}
-.small{font-size:13px;color:#777;line-height:1.4}
-.good{font-size:18px;font-weight:700;margin-bottom:12px}
+
+.result-title{
+    font-size:27px;
+    font-weight:800;
+    margin-bottom:14px;
+}
+
+.info{
+    background:#f2f2f7;
+    border-radius:12px;
+    padding:12px;
+    margin-bottom:15px;
+    font-size:16px;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:16px;
+}
+
+th,td{
+    padding:11px 4px;
+    border-bottom:1px solid #ddd;
+    text-align:right;
+}
+
+th:first-child,
+td:first-child{
+    text-align:left;
+}
+
+th{
+    color:#777;
+    font-size:13px;
+}
+
+.depth{
+    font-weight:800;
+    font-size:18px;
+}
+
+.pitch{
+    font-weight:700;
+}
+
+.note{
+    font-size:13px;
+    color:#777;
+    line-height:1.45;
+    margin-top:15px;
+}
 </style>
 </head>
 
 <body>
+
 <main>
 
 <h1>HDD Depth</h1>
-<div class="sub">Kalkulator głębokości przewiertu</div>
+<div class="subtitle">Profil głębokości przewiertu</div>
 
 <div class="card">
 
@@ -56,112 +148,160 @@ th{font-size:13px;color:#777}
 <input id="start" inputmode="decimal" value="1,20">
 
 <div class="row">
+
 <div>
-<label>Pitch [%]</label>
-<input id="pitch" inputmode="decimal" value="-8">
+<label>Długość sztangi [m]</label>
+<input id="rod" inputmode="decimal" value="3,00">
 </div>
 
 <div>
-<label>Żerdź [m]</label>
-<input id="step" inputmode="decimal" value="3">
-</div>
-</div>
-
-<label>Liczba żerdzi</label>
+<label>Liczba sztang</label>
 <input id="count" inputmode="numeric" value="20">
-
-<button onclick="oblicz()">OBLICZ</button>
-<button class="reset" onclick="nowy()">NOWY PRZEWIERT</button>
+</div>
 
 </div>
 
-<div class="card" id="wynik"></div>
+<label>Pitch pierwszej sztangi [%]</label>
+<input id="pitchStart" inputmode="decimal" value="-8">
+
+<label>Zmiana pitchu na sztangę [%]</label>
+<input id="pitchChange" inputmode="decimal" value="1">
+
+<button onclick="calculate()">OBLICZ PROFIL</button>
+
+<button class="reset" onclick="resetAll()">NOWY PRZEWIERT</button>
+
+</div>
+
+<div class="card" id="result"></div>
 
 </main>
 
 <script>
 
-function liczba(id){
- let x=document.getElementById(id).value;
- x=x.replace(',','.');
- return Number(x);
+function number(id){
+    let value = document.getElementById(id).value;
+    value = value.replace(",", ".");
+    return Number(value);
 }
 
-function zaokraglij(x){
- return x.toFixed(2).replace('.',',');
+function fmt(value){
+    return value.toFixed(2).replace(".", ",");
 }
 
-function oblicz(){
+function calculate(){
 
- let start=liczba('start');
- let pitch=liczba('pitch');
- let step=liczba('step');
- let count=Math.floor(liczba('count'));
+    const start = number("start");
+    const rod = number("rod");
+    const count = Math.floor(number("count"));
+    const pitchStart = number("pitchStart");
+    const pitchChange = number("pitchChange");
 
- if(!Number.isFinite(start) ||
-    !Number.isFinite(pitch) ||
-    !Number.isFinite(step) ||
-    !Number.isFinite(count) ||
-    step<=0 || count<1){
+    const result = document.getElementById("result");
 
-  document.getElementById('wynik').innerHTML=
-  '<b>Sprawdź wpisane wartości.</b>';
-  return;
- }
+    if(
+        !Number.isFinite(start) ||
+        !Number.isFinite(rod) ||
+        !Number.isFinite(count) ||
+        !Number.isFinite(pitchStart) ||
+        !Number.isFinite(pitchChange) ||
+        rod <= 0 ||
+        count < 1
+    ){
 
- let zmiana=-pitch/100*step;
+        result.innerHTML =
+        "<b>Sprawdź wpisane wartości.</b>";
 
- let html=
- '<div class="result">Profil przewiertu</div>'+
- '<div class="good">Zmiana na '+zaokraglij(step)+
- ' m: '+(zmiana>=0?'+':'')+
- zaokraglij(zmiana)+' m</div>';
+        return;
+    }
 
- html+=
- '<table>'+
- '<tr><th>Żerdź</th><th>Odległość</th><th>Pitch</th><th>Głębokość</th></tr>';
+    let depth = start;
 
- for(let i=1;i<=count;i++){
+    let html =
+        '<div class="result-title">Profil przewiertu</div>';
 
-   let odleglosc=i*step;
+    html +=
+        '<div class="info">' +
+        '<b>Start:</b> ' + fmt(start) + ' m<br>' +
+        '<b>Zmiana pitchu:</b> ' +
+        (pitchChange >= 0 ? "+" : "") +
+        fmt(pitchChange) + '% / sztangę' +
+        '</div>';
 
-   /*
-   Ujemny pitch = schodzenie głębiej.
-   Dodatni pitch = wychodzenie płycej.
-   */
+    html +=
+        '<table>' +
+        '<tr>' +
+        '<th>Sztanga</th>' +
+        '<th>Dystans</th>' +
+        '<th>Pitch</th>' +
+        '<th>Głębokość</th>' +
+        '</tr>';
 
-   let glebokosc=start-(pitch/100)*odleglosc;
+    for(let i = 1; i <= count; i++){
 
-   html+=
-   '<tr>'+
-   '<td>'+i+'</td>'+
-   '<td>'+zaokraglij(odleglosc)+' m</td>'+
-   '<td>'+zaokraglij(pitch)+'%</td>'+
-   '<td><b>'+zaokraglij(glebokosc)+' m</b></td>'+
-   '</tr>';
- }
+        /*
+        Pitch konkretnej sztangi
+        */
 
- html+='</table>';
+        const pitch =
+            pitchStart + ((i - 1) * pitchChange);
 
- html+=
- '<p class="small">'+
- 'Obliczenie zakłada stały pitch na całym odcinku. '+
- 'Np. -8% oznacza wzrost głębokości o 0,24 m na każde 3 m.'+
- '</p>';
+        /*
+        Zmiana głębokości na tej sztandze.
 
- document.getElementById('wynik').innerHTML=html;
+        -8% na 3 m = +0,24 m głębokości
+        +8% na 3 m = -0,24 m głębokości
+        */
+
+        const depthChange =
+            -(pitch / 100) * rod;
+
+        depth += depthChange;
+
+        const distance = i * rod;
+
+        html +=
+            '<tr>' +
+            '<td>' + i + '</td>' +
+            '<td>' + fmt(distance) + ' m</td>' +
+            '<td class="pitch">' +
+            (pitch >= 0 ? "+" : "") +
+            fmt(pitch) + '%' +
+            '</td>' +
+            '<td class="depth">' +
+            fmt(depth) + ' m' +
+            '</td>' +
+            '</tr>';
+    }
+
+    html += '</table>';
+
+    html +=
+        '<div class="note">' +
+        '<b>Jak liczy:</b><br>' +
+        'ujemny pitch = schodzisz głębiej<br>' +
+        'dodatni pitch = wychodzisz płycej<br><br>' +
+        'Pitch każdej sztangi jest liczony osobno i automatycznie ' +
+        'zmienia się o ustawioną wartość.' +
+        '</div>';
+
+    result.innerHTML = html;
 }
 
-function nowy(){
- document.getElementById('start').value='0,00';
- document.getElementById('pitch').value='0';
- document.getElementById('step').value='3';
- document.getElementById('count').value='20';
- oblicz();
+function resetAll(){
+
+    document.getElementById("start").value = "0,00";
+    document.getElementById("rod").value = "3,00";
+    document.getElementById("count").value = "20";
+    document.getElementById("pitchStart").value = "0";
+    document.getElementById("pitchChange").value = "0";
+
+    calculate();
 }
 
-oblicz();
+calculate();
 
 </script>
+
 </body>
 </html>
