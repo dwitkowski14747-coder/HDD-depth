@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="HDD Depth">
+<title>HDD Depth</title>
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#f2f2f7;color:#111;
+ font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Arial,sans-serif
+}
+main{max-width:600px;margin:auto;padding:25px 15px 40px}
+h1{font-size:32px;margin:0}
+.sub{color:#666;margin:3px 0 20px}
+.card{
+ background:white;border-radius:20px;padding:18px;margin-bottom:14px;
+ box-shadow:0 2px 10px #0001
+}
+label{display:block;font-weight:700;margin:12px 0 6px}
+input{
+ width:100%;height:52px;border:1px solid #ccc;border-radius:12px;
+ padding:8px 12px;font-size:22px;background:white
+}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+button{
+ width:100%;height:54px;border:0;border-radius:13px;
+ background:#111;color:white;font-size:19px;font-weight:800;margin-top:15px
+}
+.reset{background:#e5e5ea;color:#111}
+.result{
+ font-size:27px;font-weight:800;margin-bottom:15px
+}
+table{width:100%;border-collapse:collapse;font-size:17px}
+th,td{padding:11px 5px;border-bottom:1px solid #ddd;text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{font-size:13px;color:#777}
+.small{font-size:13px;color:#777;line-height:1.4}
+.good{font-size:18px;font-weight:700;margin-bottom:12px}
+</style>
+</head>
+
+<body>
+<main>
+
+<h1>HDD Depth</h1>
+<div class="sub">Kalkulator głębokości przewiertu</div>
+
+<div class="card">
+
+<label>Głębokość początkowa [m]</label>
+<input id="start" inputmode="decimal" value="1,20">
+
+<div class="row">
+<div>
+<label>Pitch [%]</label>
+<input id="pitch" inputmode="decimal" value="-8">
+</div>
+
+<div>
+<label>Żerdź [m]</label>
+<input id="step" inputmode="decimal" value="3">
+</div>
+</div>
+
+<label>Liczba żerdzi</label>
+<input id="count" inputmode="numeric" value="20">
+
+<button onclick="oblicz()">OBLICZ</button>
+<button class="reset" onclick="nowy()">NOWY PRZEWIERT</button>
+
+</div>
+
+<div class="card" id="wynik"></div>
+
+</main>
+
+<script>
+
+function liczba(id){
+ let x=document.getElementById(id).value;
+ x=x.replace(',','.');
+ return Number(x);
+}
+
+function zaokraglij(x){
+ return x.toFixed(2).replace('.',',');
+}
+
+function oblicz(){
+
+ let start=liczba('start');
+ let pitch=liczba('pitch');
+ let step=liczba('step');
+ let count=Math.floor(liczba('count'));
+
+ if(!Number.isFinite(start) ||
+    !Number.isFinite(pitch) ||
+    !Number.isFinite(step) ||
+    !Number.isFinite(count) ||
+    step<=0 || count<1){
+
+  document.getElementById('wynik').innerHTML=
+  '<b>Sprawdź wpisane wartości.</b>';
+  return;
+ }
+
+ let zmiana=-pitch/100*step;
+
+ let html=
+ '<div class="result">Profil przewiertu</div>'+
+ '<div class="good">Zmiana na '+zaokraglij(step)+
+ ' m: '+(zmiana>=0?'+':'')+
+ zaokraglij(zmiana)+' m</div>';
+
+ html+=
+ '<table>'+
+ '<tr><th>Żerdź</th><th>Odległość</th><th>Pitch</th><th>Głębokość</th></tr>';
+
+ for(let i=1;i<=count;i++){
+
+   let odleglosc=i*step;
+
+   /*
+   Ujemny pitch = schodzenie głębiej.
+   Dodatni pitch = wychodzenie płycej.
+   */
+
+   let glebokosc=start-(pitch/100)*odleglosc;
+
+   html+=
+   '<tr>'+
+   '<td>'+i+'</td>'+
+   '<td>'+zaokraglij(odleglosc)+' m</td>'+
+   '<td>'+zaokraglij(pitch)+'%</td>'+
+   '<td><b>'+zaokraglij(glebokosc)+' m</b></td>'+
+   '</tr>';
+ }
+
+ html+='</table>';
+
+ html+=
+ '<p class="small">'+
+ 'Obliczenie zakłada stały pitch na całym odcinku. '+
+ 'Np. -8% oznacza wzrost głębokości o 0,24 m na każde 3 m.'+
+ '</p>';
+
+ document.getElementById('wynik').innerHTML=html;
+}
+
+function nowy(){
+ document.getElementById('start').value='0,00';
+ document.getElementById('pitch').value='0';
+ document.getElementById('step').value='3';
+ document.getElementById('count').value='20';
+ oblicz();
+}
+
+oblicz();
+
+</script>
+</body>
+</html>
