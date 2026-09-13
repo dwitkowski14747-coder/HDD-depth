@@ -2,7 +2,7 @@
 <html lang="pl">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="HDD Depth">
@@ -10,296 +10,366 @@
 
 <style>
 *{box-sizing:border-box}
-
 body{
-    margin:0;
-    background:#f2f2f7;
-    color:#111;
-    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Arial,sans-serif;
+ margin:0;background:#f2f2f7;color:#111;
+ font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display",Arial,sans-serif
 }
-
-main{
-    max-width:650px;
-    margin:auto;
-    padding:25px 15px 40px;
-}
-
-h1{
-    font-size:32px;
-    margin:0;
-}
-
-.subtitle{
-    color:#666;
-    margin:4px 0 20px;
-}
-
+main{max-width:720px;margin:auto;padding:18px 14px 40px}
+h1{font-size:34px;margin:0;font-weight:800}
+.sub{color:#666;margin:3px 0 18px}
 .card{
-    background:white;
-    border-radius:20px;
-    padding:18px;
-    margin-bottom:14px;
-    box-shadow:0 2px 10px #0001;
+ background:white;border-radius:20px;padding:17px;margin-bottom:14px;
+ box-shadow:0 2px 10px #0001
 }
-
-label{
-    display:block;
-    font-weight:700;
-    margin:13px 0 6px;
+h2{font-size:21px;margin:0 0 12px}
+label{display:block;font-weight:700;margin:12px 0 6px}
+input,select{
+ width:100%;height:52px;border:1px solid #ccc;border-radius:12px;
+ padding:8px 12px;font-size:19px;background:white
 }
-
-input{
-    width:100%;
-    height:54px;
-    border:1px solid #ccc;
-    border-radius:12px;
-    padding:8px 12px;
-    font-size:22px;
-    background:white;
-}
-
-.row{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    gap:10px;
-}
-
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 button{
-    width:100%;
-    height:55px;
-    border:0;
-    border-radius:13px;
-    background:#111;
-    color:white;
-    font-size:19px;
-    font-weight:800;
-    margin-top:16px;
+ width:100%;height:54px;border:0;border-radius:13px;
+ background:#111;color:white;font-size:18px;font-weight:800;margin-top:14px
 }
-
-.reset{
-    background:#e5e5ea;
-    color:#111;
-}
-
-.result-title{
-    font-size:27px;
-    font-weight:800;
-    margin-bottom:14px;
-}
-
-.info{
-    background:#f2f2f7;
-    border-radius:12px;
-    padding:12px;
-    margin-bottom:15px;
-    font-size:16px;
-}
-
-table{
-    width:100%;
-    border-collapse:collapse;
-    font-size:16px;
-}
-
-th,td{
-    padding:11px 4px;
-    border-bottom:1px solid #ddd;
-    text-align:right;
-}
-
-th:first-child,
-td:first-child{
-    text-align:left;
-}
-
-th{
-    color:#777;
-    font-size:13px;
-}
-
-.depth{
-    font-weight:800;
-    font-size:18px;
-}
-
-.pitch{
-    font-weight:700;
-}
-
-.note{
-    font-size:13px;
-    color:#777;
-    line-height:1.45;
-    margin-top:15px;
-}
+.gray{background:#e5e5ea;color:#111}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.stat{background:#f2f2f7;border-radius:14px;padding:12px}
+.stat span{display:block;color:#666;font-size:13px}
+.stat b{font-size:23px}
+.table{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 4px;border-bottom:1px solid #ddd;text-align:right;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+th{color:#777;font-size:12px}
+canvas{width:100%;height:230px;background:#fafafa;border-radius:14px;margin-top:12px}
+.ok{font-weight:800}
+.warn{font-weight:800}
+.small{font-size:13px;color:#666;line-height:1.4}
 </style>
 </head>
 
 <body>
-
 <main>
 
 <h1>HDD Depth</h1>
-<div class="subtitle">Profil głębokości przewiertu</div>
+<div class="sub">Kalkulator profilu przewiertu HDD</div>
 
 <div class="card">
+<h2>📐 Plan przewiertu</h2>
 
 <label>Głębokość początkowa [m]</label>
 <input id="start" inputmode="decimal" value="1,20">
 
 <div class="row">
-
 <div>
 <label>Długość sztangi [m]</label>
 <input id="rod" inputmode="decimal" value="3,00">
 </div>
-
 <div>
 <label>Liczba sztang</label>
 <input id="count" inputmode="numeric" value="20">
 </div>
-
 </div>
 
-<label>Pitch pierwszej sztangi [%]</label>
-<input id="pitchStart" inputmode="decimal" value="-8">
+<label>Pitch początkowy [%]</label>
+<input id="pitch" inputmode="decimal" value="-8">
 
-<label>Zmiana pitchu na sztangę [%]</label>
-<input id="pitchChange" inputmode="decimal" value="1">
+<label>Zmiana pitchu</label>
+<select id="mode">
+<option value="points">Stała zmiana — punkty procentowe</option>
+<option value="percent">Zmiana procentowa</option>
+<option value="constant">Pitch stały</option>
+</select>
+
+<label id="changeText">Zmiana na każdą sztangę [pkt %]</label>
+<input id="change" inputmode="decimal" value="1">
 
 <button onclick="calculate()">OBLICZ PROFIL</button>
-
-<button class="reset" onclick="resetAll()">NOWY PRZEWIERT</button>
-
+<button class="gray" onclick="resetApp()">NOWY PRZEWIERT</button>
 </div>
 
-<div class="card" id="result"></div>
+
+<div class="card" id="result">
+<h2>📊 Wynik</h2>
+<div class="small">Wprowadź dane i kliknij „OBLICZ PROFIL”.</div>
+</div>
+
+
+<div class="card">
+<h2>🎯 Kontrola z locatora</h2>
+
+<label>Numer sztangi</label>
+<input id="actualRod" inputmode="numeric" placeholder="np. 8">
+
+<label>Rzeczywista głębokość [m]</label>
+<input id="actualDepth" inputmode="decimal" placeholder="np. 2,35">
+
+<button onclick="checkActual()">SPRAWDŹ ODCHYŁKĘ</button>
+
+<div id="actualResult" class="small" style="margin-top:12px"></div>
+</div>
+
+
+<div class="card">
+<h2>ℹ️ Jak liczymy?</h2>
+<div class="small">
+Dla każdej sztangi aplikacja wylicza zmianę głębokości z długości sztangi i pitchu.
+<br><br>
+Pitch <b>ujemny</b> = przewiert schodzi głębiej.<br>
+Pitch <b>dodatni</b> = przewiert idzie płycej.
+<br><br>
+W trybie kontroli możesz wpisać pomiar z locatora i porównać go z zaplanowaną głębokością.
+</div>
+</div>
 
 </main>
 
 <script>
 
-function number(id){
-    let value = document.getElementById(id).value;
-    value = value.replace(",", ".");
-    return Number(value);
+let profile=[];
+
+function num(id){
+ let v=document.getElementById(id).value.replace(",",".");
+ return Number(v);
 }
 
-function fmt(value){
-    return value.toFixed(2).replace(".", ",");
+function fmt(v){
+ return Number(v).toFixed(2).replace(".",",");
 }
+
+document.getElementById("mode").addEventListener("change",function(){
+ let m=this.value;
+ let text=document.getElementById("changeText");
+ let input=document.getElementById("change");
+
+ if(m==="points"){
+  text.textContent="Zmiana na każdą sztangę [pkt %]";
+  input.value="1";
+ }
+ if(m==="percent"){
+  text.textContent="Zmiana na każdą sztangę [% wartości]";
+  input.value="10";
+ }
+ if(m==="constant"){
+  text.textContent="Zmiana pitchu";
+  input.value="0";
+ }
+});
 
 function calculate(){
 
-    const start = number("start");
-    const rod = number("rod");
-    const count = Math.floor(number("count"));
-    const pitchStart = number("pitchStart");
-    const pitchChange = number("pitchChange");
+ let start=num("start");
+ let rod=num("rod");
+ let count=Math.floor(num("count"));
+ let pitchStart=num("pitch");
+ let change=num("change");
+ let mode=document.getElementById("mode").value;
 
-    const result = document.getElementById("result");
+ if(!Number.isFinite(start)||!Number.isFinite(rod)||
+    !Number.isFinite(count)||!Number.isFinite(pitchStart)||
+    !Number.isFinite(change)||rod<=0||count<1){
+   alert("Sprawdź wpisane wartości.");
+   return;
+ }
 
-    if(
-        !Number.isFinite(start) ||
-        !Number.isFinite(rod) ||
-        !Number.isFinite(count) ||
-        !Number.isFinite(pitchStart) ||
-        !Number.isFinite(pitchChange) ||
-        rod <= 0 ||
-        count < 1
-    ){
+ profile=[];
+ let depth=start;
+ let pitch=pitchStart;
 
-        result.innerHTML =
-        "<b>Sprawdź wpisane wartości.</b>";
+ for(let i=1;i<=count;i++){
 
-        return;
-    }
+  if(i>1){
+   if(mode==="points") pitch+=change;
+   if(mode==="percent") pitch*=1+change/100;
+  }
 
-    let depth = start;
+  let delta=-(pitch/100)*rod;
+  depth+=delta;
 
-    let html =
-        '<div class="result-title">Profil przewiertu</div>';
+  profile.push({
+   rod:i,
+   distance:i*rod,
+   pitch:pitch,
+   delta:delta,
+   depth:depth
+  });
+ }
 
-    html +=
-        '<div class="info">' +
-        '<b>Start:</b> ' + fmt(start) + ' m<br>' +
-        '<b>Zmiana pitchu:</b> ' +
-        (pitchChange >= 0 ? "+" : "") +
-        fmt(pitchChange) + '% / sztangę' +
-        '</div>';
+ let last=profile[profile.length-1];
 
-    html +=
-        '<table>' +
-        '<tr>' +
-        '<th>Sztanga</th>' +
-        '<th>Dystans</th>' +
-        '<th>Pitch</th>' +
-        '<th>Głębokość</th>' +
-        '</tr>';
+ let html=`
+ <h2>📊 Profil przewiertu</h2>
 
-    for(let i = 1; i <= count; i++){
+ <div class="stats">
+  <div class="stat">
+   <span>Końcowa głębokość</span>
+   <b>${fmt(last.depth)} m</b>
+  </div>
+  <div class="stat">
+   <span>Długość przewiertu</span>
+   <b>${fmt(last.distance)} m</b>
+  </div>
+  <div class="stat">
+   <span>Pitch start</span>
+   <b>${fmt(pitchStart)}%</b>
+  </div>
+  <div class="stat">
+   <span>Pitch końcowy</span>
+   <b>${fmt(last.pitch)}%</b>
+  </div>
+ </div>
 
-        /*
-        Pitch konkretnej sztangi
-        */
+ <canvas id="chart" width="900" height="460"></canvas>
 
-        const pitch =
-            pitchStart + ((i - 1) * pitchChange);
+ <div class="table">
+ <table>
+ <tr>
+  <th>Sztanga</th>
+  <th>Dystans</th>
+  <th>Pitch</th>
+  <th>Zmiana</th>
+  <th>Głębokość</th>
+ </tr>
+ `;
 
-        /*
-        Zmiana głębokości na tej sztandze.
+ profile.forEach(r=>{
+  html+=`
+  <tr>
+   <td>${r.rod}</td>
+   <td>${fmt(r.distance)} m</td>
+   <td>${r.pitch>=0?"+":""}${fmt(r.pitch)}%</td>
+   <td>${r.delta>=0?"+":""}${fmt(r.delta)} m</td>
+   <td><b>${fmt(r.depth)} m</b></td>
+  </tr>`;
+ });
 
-        -8% na 3 m = +0,24 m głębokości
-        +8% na 3 m = -0,24 m głębokości
-        */
+ html+=`</table></div>`;
 
-        const depthChange =
-            -(pitch / 100) * rod;
+ document.getElementById("result").innerHTML=html;
 
-        depth += depthChange;
-
-        const distance = i * rod;
-
-        html +=
-            '<tr>' +
-            '<td>' + i + '</td>' +
-            '<td>' + fmt(distance) + ' m</td>' +
-            '<td class="pitch">' +
-            (pitch >= 0 ? "+" : "") +
-            fmt(pitch) + '%' +
-            '</td>' +
-            '<td class="depth">' +
-            fmt(depth) + ' m' +
-            '</td>' +
-            '</tr>';
-    }
-
-    html += '</table>';
-
-    html +=
-        '<div class="note">' +
-        '<b>Jak liczy:</b><br>' +
-        'ujemny pitch = schodzisz głębiej<br>' +
-        'dodatni pitch = wychodzisz płycej<br><br>' +
-        'Pitch każdej sztangi jest liczony osobno i automatycznie ' +
-        'zmienia się o ustawioną wartość.' +
-        '</div>';
-
-    result.innerHTML = html;
+ drawChart();
 }
 
-function resetAll(){
+function drawChart(){
 
-    document.getElementById("start").value = "0,00";
-    document.getElementById("rod").value = "3,00";
-    document.getElementById("count").value = "20";
-    document.getElementById("pitchStart").value = "0";
-    document.getElementById("pitchChange").value = "0";
+ let canvas=document.getElementById("chart");
+ if(!canvas)return;
 
-    calculate();
+ let ctx=canvas.getContext("2d");
+ let w=canvas.width;
+ let h=canvas.height;
+
+ ctx.clearRect(0,0,w,h);
+
+ let pad=60;
+
+ let depths=profile.map(x=>x.depth);
+ let min=Math.min(...depths);
+ let max=Math.max(...depths);
+
+ if(min===max){min-=1;max+=1}
+
+ function X(i){
+  return pad+(i/(profile.length-1||1))*(w-pad-25);
+ }
+
+ function Y(d){
+  return h-pad-((d-min)/(max-min))*(h-pad-35);
+ }
+
+ ctx.strokeStyle="#bbb";
+ ctx.lineWidth=2;
+
+ ctx.beginPath();
+ ctx.moveTo(pad,20);
+ ctx.lineTo(pad,h-pad);
+ ctx.lineTo(w-20,h-pad);
+ ctx.stroke();
+
+ ctx.fillStyle="#666";
+ ctx.font="20px Arial";
+ ctx.fillText("Głębokość",8,22);
+ ctx.fillText("Dystans",w-105,h-12);
+
+ ctx.strokeStyle="#111";
+ ctx.lineWidth=5;
+ ctx.beginPath();
+
+ profile.forEach((r,i)=>{
+  if(i===0)ctx.moveTo(X(i),Y(r.depth));
+  else ctx.lineTo(X(i),Y(r.depth));
+ });
+
+ ctx.stroke();
+
+ ctx.fillStyle="#111";
+
+ profile.forEach((r,i)=>{
+  ctx.beginPath();
+  ctx.arc(X(i),Y(r.depth),5,0,Math.PI*2);
+  ctx.fill();
+ });
 }
 
-calculate();
+function checkActual(){
+
+ if(profile.length===0){
+  alert("Najpierw oblicz profil.");
+  return;
+ }
+
+ let rod=Math.floor(num("actualRod"));
+ let actual=num("actualDepth");
+
+ if(!Number.isFinite(rod)||!Number.isFinite(actual)||rod<1||rod>profile.length){
+  alert("Podaj poprawny numer sztangi i głębokość.");
+  return;
+ }
+
+ let planned=profile[rod-1].depth;
+ let difference=actual-planned;
+
+ let next="";
+
+ if(difference>0.05){
+  next="Jesteś płycej od planu — trzeba zejść głębiej.";
+ }else if(difference<-0.05){
+  next="Jesteś głębiej od planu — trzeba podnieść trasę.";
+ }else{
+  next="Jesteś bardzo blisko planowanej trasy.";
+ }
+
+ document.getElementById("actualResult").innerHTML=
+ `<div style="font-size:22px;font-weight:800">
+  Sztanga ${rod}
+ </div>
+ <br>
+ Plan: <b>${fmt(planned)} m</b><br>
+ Locator: <b>${fmt(actual)} m</b><br>
+ Odchyłka: <b>${difference>=0?"+":""}${fmt(difference)} m</b>
+ <br><br>${next}`;
+}
+
+function resetApp(){
+
+ document.getElementById("start").value="1,20";
+ document.getElementById("rod").value="3,00";
+ document.getElementById("count").value="20";
+ document.getElementById("pitch").value="-8";
+ document.getElementById("mode").value="points";
+ document.getElementById("change").value="1";
+
+ document.getElementById("result").innerHTML=
+ `<h2>📊 Wynik</h2>
+ <div class="small">Wprowadź dane i kliknij „OBLICZ PROFIL”.</div>`;
+
+ document.getElementById("actualRod").value="";
+ document.getElementById("actualDepth").value="";
+ document.getElementById("actualResult").innerHTML="";
+
+ profile=[];
+}
 
 </script>
 
